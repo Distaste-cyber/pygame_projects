@@ -79,26 +79,16 @@ class Game:
         return candidates
 
     def search(self, board):
-        if self.is_valid_state(board):
-            return True # found solution
-        
-        # find the next empty spot and take a guess
-        for row_idx, row in enumerate(board):
-            for col_idx, elm in enumerate(row):
-                if elm == self.EMPTY:
-                    # find candidates to construct the next state
+        for row_idx in range(9):
+            for col_idx in range(9):
+                if board[row_idx][col_idx] == self.EMPTY:
                     for candidate in self.get_candidates(board, row_idx, col_idx):
                         board[row_idx][col_idx] = candidate
-                        # recurse on the modified board
-                        is_valid = self.is_valid_partial(board)
-                        if is_valid:
-                            yield [row[:] for row in board]
-                            yield from self.search(board)
+                        yield [row[:] for row in board]
+                        yield from self.search(board)
                         board[row_idx][col_idx] = self.EMPTY
-                    
-                    # but none solves the problem
                     return
-        # no empty spot
+        # reached here means solved
         yield [row[:] for row in board]
 
     def get_rows(self, board):
@@ -176,8 +166,8 @@ class Game:
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     if event.button == 1:
                         mpos = pygame.mouse.get_pos()
-                        rect_row, rect_col = mpos[1] // self.rect_width, mpos[0] // self.rect_height
-                        answer = self.get_input()
+                        rect_row, rect_col = mpos[1] // self.rect_height, mpos[0] // self.rect_width
+                        self.grid[rect_row][rect_col] = answer
                         self.grid[rect_col][rect_row] = answer
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_SPACE:
