@@ -37,18 +37,17 @@ class Game:
         for row in range(self.SHAPE):
             for elm in range(self.SHAPE):
                 if random.randint(0, 7) == 7:
-                    present = True
-                    while present:
-                        present = False
-                        num = random.randint(1, 9)
-                        list_row = self.grid[row]
-                        list_col = self.get_col(self.grid, elm)
-                        sub_grid = self.get_grid_at_row_col(self.grid, row, elm)
-
-                        if (num not in list_row) and (num not in list_col) and (num not in sub_grid):
+                    max_retries = 20
+                    for attempt in range(max_retries):
+                         num = random.randint(1, 9)
+                         list_row = self.grid[row]
+                         list_col = self.get_col(self.grid, elm)
+                         sub_grid = self.get_grid_at_row_col(self.grid, row, elm)
+                         
+                         if (num not in list_row) and (num not in list_col) and (num not in sub_grid):
                             self.grid[row][elm] = num
-                        else:
-                            present = True
+                            num = random.randint(1, 9)
+                         break
 
 
 
@@ -167,8 +166,9 @@ class Game:
                     if event.button == 1:
                         mpos = pygame.mouse.get_pos()
                         rect_row, rect_col = mpos[1] // self.rect_height, mpos[0] // self.rect_width
+                        answer = self.get_input()
                         self.grid[rect_row][rect_col] = answer
-                        self.grid[rect_col][rect_row] = answer
+                        
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_SPACE:
                         valid = self.is_valid_state(self.grid)
@@ -202,16 +202,16 @@ class Game:
                     )
 
                     value = self.grid[row][col]
-                    if value != " ":
+                    if value != self.EMPTY:
                         text_surface = self.font.render(str(value), True, (0, 0, 0))
                         text_rect = text_surface.get_rect(center=rect.center)
                         self.display.blit(text_surface, text_rect)
 
             enter_surface = self.font.render(str("PRESS SPACE To submit and S to solve"), True, (255, 255, 255))
-            enter_rect = text_surface.get_rect(center=(150, 420))
+            enter_rect = enter_surface.get_rect(center=(150, 420))
 
             label_surface = self.font.render(str(self.label), True, (255, 255, 255))
-            label_rect = text_surface.get_rect(center=(220, 455))
+            label_rect = label_surface.get_rect(center=(220, 455))
 
             # blit and update
             self.screen.blit(self.display, (20, 20))
